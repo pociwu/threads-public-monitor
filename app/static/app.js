@@ -1,4 +1,26 @@
 document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".media-carousel[tabindex]").forEach((track) => {
+    const slides = Array.from(track.children);
+    const index = () => Math.round(track.scrollLeft / (slides[1].offsetLeft - slides[0].offsetLeft));
+    const move = (step) => {
+      const target = slides[(index() + step + slides.length) % slides.length];
+      track.scrollLeft = target.offsetLeft - slides[0].offsetLeft;
+    };
+    track.parentElement.querySelector(".media-prev").onclick = () => move(-1);
+    track.parentElement.querySelector(".media-next").onclick = () => move(1);
+    track.parentElement.addEventListener("keydown", (event) => {
+      if (event.target.closest("video") || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      move(event.key === "ArrowRight" ? 1 : -1);
+    });
+    track.addEventListener("scroll", () => {
+      const current = slides[index()];
+      track.querySelectorAll("video").forEach((video) => {
+        if (!current?.contains(video) && !video.paused) video.pause();
+      });
+    }, { passive: true });
+  });
   const bindConfirmations = (root = document) => {
     root.querySelectorAll("form[data-confirm]").forEach((form) => {
       if (form.dataset.confirmBound) return;

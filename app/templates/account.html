@@ -108,7 +108,29 @@
         <a class="content-source" href="{{ content.source_url }}" target="_blank" rel="noreferrer" aria-label="在 Threads 開啟原文">•••</a>
       </header>
       {% if item.display_text %}<p class="content-text">{{ item.display_text }}</p>{% endif %}
-      {% if media_links %}<div class="media-carousel">{% for link in media_links %}<figure class="media-slide">{% if link.media.local_path %}{% if link.media.media_type == 'video' %}<video controls preload="metadata" src="/media/{{ link.media.local_path }}"></video>{% else %}<img loading="lazy" src="/media/{{ link.media.local_path }}" alt="串文媒體 {{ loop.index }}/{{ loop.length }}">{% endif %}{% else %}<div class="media-missing">{{ link.media.failure_reason or '媒體尚未保存' }}</div>{% endif %}{% if loop.length > 1 %}<span class="media-counter">{{ loop.index }}/{{ loop.length }}</span>{% endif %}</figure>{% endfor %}</div>{% endif %}
+      {% if media_links %}
+      {% set videos = media_links|selectattr('media.media_type', 'equalto', 'video')|selectattr('media.local_path')|list %}
+      <div class="media-viewer">
+        <div class="media-carousel"{% if media_links|length > 1 %} tabindex="0" role="group" aria-label="貼文媒體，使用左右方向鍵切換"{% endif %}>
+          {% for link in videos + (media_links|reject('in', videos)|list) %}
+          <figure class="media-slide">
+            {% if not link.media.local_path %}
+            <div class="media-missing">{{ link.media.failure_reason or '媒體尚未保存' }}</div>
+            {% elif link.media.media_type == 'video' %}
+            <video controls playsinline preload="metadata" src="/media/{{ link.media.local_path }}"></video>
+            {% else %}
+            <img loading="lazy" src="/media/{{ link.media.local_path }}" alt="串文媒體 {{ loop.index }}/{{ loop.length }}">
+            {% endif %}
+            {% if loop.length > 1 %}<span class="media-counter">{{ loop.index }}/{{ loop.length }}</span>{% endif %}
+          </figure>
+          {% endfor %}
+        </div>
+        {% if media_links|length > 1 %}
+        <button type="button" class="media-prev" aria-label="上一個媒體">‹</button>
+        <button type="button" class="media-next" aria-label="下一個媒體">›</button>
+        {% endif %}
+      </div>
+      {% endif %}
       <footer class="content-actions">
         <a href="{{ content.source_url }}" target="_blank" rel="noreferrer" aria-label="讚{% if like_count is not none %} {{ like_count|number }}{% else %}數未知{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg>{% if like_count is not none %}<span>{{ like_count|number }}</span>{% endif %}</a>
         <a href="{{ content.source_url }}" target="_blank" rel="noreferrer" aria-label="回覆{% if reply_count is not none %} {{ reply_count|number }}{% else %}數未知{% endif %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.7 9.7 0 0 1-4-.9L3 21l1.8-4.4A8.4 8.4 0 1 1 21 11.5Z"/></svg>{% if reply_count is not none %}<span>{{ reply_count|number }}</span>{% endif %}</a>

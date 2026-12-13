@@ -118,10 +118,10 @@ def test_account_detail_renders_threads_like_content_card_structure() -> None:
             download_status="downloaded",
         )
         second_media = MediaAsset(
-            source_url="https://cdn.example/two.jpg",
+            source_url="https://cdn.example/two.mp4",
             source_key="two",
-            media_type="image",
-            local_path="posts/two.jpg",
+            media_type="video",
+            local_path="posts/two.mp4",
             download_status="downloaded",
         )
         db.add_all([avatar, first_media, second_media])
@@ -193,6 +193,9 @@ def test_account_detail_renders_threads_like_content_card_structure() -> None:
         assert 'class="content-time-exact">2026/08/20 16:00<' in response.text
         assert 'class="media-carousel"' in response.text
         assert 'class="media-counter">1/2<' in response.text
+        assert response.text.index("posts/two.mp4") < response.text.index("posts/one.jpg")
+        assert 'aria-label="下一個媒體"' in response.text
+        assert 'aria-label="上一個媒體"' in response.text
         assert 'class="content-actions"' in response.text
         assert 'aria-label="讚 21"' in response.text
         assert 'aria-label="回覆 20"' in response.text
